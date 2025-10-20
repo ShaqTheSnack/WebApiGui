@@ -26,16 +26,28 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new OpenApiInfo { Title = "WebApiGui", Version = "v1" });
 });
 
+var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: MyAllowSpecificOrigins,
+        builder =>
+        {
+            builder
+                .SetIsOriginAllowed((host) => true) // Tillader enhver host
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials(); // Nødvendigt for SignalR
+        });
+});
+
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+app.UseSwagger();
+app.UseSwaggerUI(c =>
 {
-    app.UseSwagger();
-    app.UseSwaggerUI(c =>
-    {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "WebApiGui v1");
-    });
-}
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "WebApiGui v1");
+});
 
 app.UseHttpsRedirection();
 app.UseAuthorization();
